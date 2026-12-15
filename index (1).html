@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Aulas CACD</title>
+<style>
+:root{
+  --bg:#e9edf2; --panel:#f8f9fb; --ink:#14233b; --muted:#5d6a7e; --line:#cfd6e0;
+  --accent:#1d4e89; --accent-ink:#ffffff; --soft:#dde6f1; --gold:#b98512; --stage:#0a1120;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ color-scheme:dark;
+    --bg:#0d1626; --panel:#131f35; --ink:#e6ebf2; --muted:#93a1b8; --line:#243352;
+    --accent:#8fb8ec; --accent-ink:#0d1626; --soft:#1a2a47; --gold:#e0b54a; --stage:#060b15; }
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--sans);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.link{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 14px}
+.btn:hover{background:var(--soft)}
+.btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn.main:hover{filter:brightness(1.08)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.mut{color:var(--muted);font-size:13px}
+.note{border:1px solid var(--gold);border-radius:6px;padding:11px 14px;margin:0 0 18px;font-size:14px;max-width:70ch}
+
+/* entrar */
+#login{min-height:100%;display:grid;place-items:center;padding:32px 20px}
+#login .box{max-width:520px}
+#login h1,#home h1{font:600 clamp(34px,5vw,48px)/1.05 var(--serif);margin:0 0 10px;letter-spacing:-.01em}
+#login p{color:var(--muted);font-size:16px;margin:0 0 22px;max-width:50ch}
+#login .btn{padding:14px 22px;font-size:16px}
+
+/* matérias */
+#home{max-width:1040px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(16px,4vw,36px) 48px}
+#homeSum{color:var(--muted);margin:0 0 22px}
+#resume{display:block;width:100%;text-align:left;margin:0 0 22px;padding:14px 16px;border-radius:8px;border:0;background:var(--accent);color:var(--accent-ink)}
+#resume small{display:block;opacity:.8;font-size:13px}
+#resume b{font:600 18px/1.25 var(--serif)}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.tile{display:grid;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 16px 14px;min-height:104px;align-content:space-between}
+.tile:hover{border-color:var(--accent);background:var(--soft)}
+.tile .n{font:600 17px/1.2 var(--serif)}
+.tile .c{color:var(--muted);font-size:13px}
+.tile .sb,.overall{display:block;height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.tile .sb i,.overall i{display:block;height:100%;background:var(--gold);width:0}
+.home-actions{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:26px;padding-top:18px;border-top:1px solid var(--line);font-size:14px}
+.home-actions .gap{flex:1}
+
+/* matéria */
+#app{height:100%;display:grid;grid-template-columns:340px 1fr}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.side-head{padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+.side-head h2{font:600 21px/1.15 var(--serif);margin:8px 0 4px}
+.overall{margin:10px 0 12px}
+#filter{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+#list{overflow:auto;flex:1;padding:6px 0 12px}
+.empty{padding:22px 16px;color:var(--muted)}
+.empty p{margin:0 0 14px}
+.group{padding:14px 16px 6px;font:600 14px var(--serif);color:var(--muted)}
+.item{display:grid;grid-template-columns:22px 1fr;gap:8px;width:100%;text-align:left;background:none;border:0;
+  border-left:3px solid transparent;padding:9px 14px 9px 13px;align-items:start}
+.item:hover{background:var(--soft)}
+.item.on{background:var(--soft);border-left-color:var(--accent)}
+.mark{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);margin-top:2px;position:relative}
+.item.done .mark{background:var(--gold);border-color:var(--gold)}
+.item.done .mark::after{content:"";position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid var(--panel);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.item .t{display:block;overflow-wrap:anywhere}
+.item .m{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.item .bar{display:block;height:2px;background:var(--line);margin-top:5px;border-radius:1px;overflow:hidden}
+.item .bar i{display:block;height:100%;background:var(--gold)}
+.side-foot{border-top:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;gap:10px;font-size:13px}
+
+main{min-width:0;min-height:0;overflow:auto;padding:22px clamp(12px,3vw,34px) 30px}
+.now{margin:0 0 14px}
+.now small{color:var(--muted);display:block;font-size:13px;margin-bottom:2px}
+.now h1{font:600 clamp(20px,2.6vw,28px)/1.15 var(--serif);margin:0;overflow-wrap:anywhere}
+#stage{background:var(--stage);border-radius:8px;overflow:hidden;color:#e8edf5;display:flex;flex-direction:column}
+#stage:fullscreen{border-radius:0}
+.screen{position:relative;aspect-ratio:16/9;background:#000;display:grid;place-items:center;cursor:pointer}
+#stage:fullscreen .screen{aspect-ratio:auto;flex:1;min-height:0}
+video{width:100%;height:100%;display:block;object-fit:contain}
+.cover{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#c9d3e3;font:500 18px var(--serif)}
+.cover.err{background:#000;font:15px/1.5 var(--sans);color:#f1d9a0}
+#busy{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.68);color:#fff;padding:5px 10px;border-radius:6px;font-size:13px;pointer-events:none}
+#diag pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;margin:10px 0}
+.ctl{padding:10px 14px 12px}
+.seekrow{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums;font-size:13px}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:#33415c;flex:1;min-width:0;margin:10px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#f0c45a;border:0}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#f0c45a;border:0}
+#seek{background:linear-gradient(to right,#f0c45a var(--p,0%),#33415c var(--p,0%))}
+.btns{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+.btns button,.btns select{background:#18233a;color:#e8edf5;border:1px solid #2c3b59;border-radius:6px;padding:8px 11px;font-size:13px}
+.btns button:hover{background:#22304d}
+#play{background:#f0c45a;color:#0a1120;border-color:#f0c45a;font-weight:700;min-width:96px}
+.sp{flex:1}
+.vol{display:flex;align-items:center;gap:6px;font-size:13px}
+.vol input{width:90px;flex:none}
+#warn{margin:12px 0 0;padding:10px 12px;border:1px solid var(--gold);border-radius:6px;font-size:14px}
+.under{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin-top:14px;font-size:14px}
+.under label{color:var(--muted)}
+.under select{max-width:min(420px,80vw);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.off{display:flex;align-items:center;gap:6px}
+.off button{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:5px 10px}
+.off output{min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
+.nav{margin-left:auto;display:flex;gap:8px}
+.nav button{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 12px}
+.nav button:disabled{opacity:.4;cursor:default}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.extras h3{font:600 17px var(--serif);margin:0 0 8px}
+.extras textarea{width:100%;min-height:190px;resize:vertical;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);line-height:1.5}
+.extras input{padding:8px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);min-width:0}
+.rowx{display:flex;gap:12px;align-items:center;margin-top:8px}
+#marks{margin-top:12px;display:grid;gap:4px}
+#marks .mk{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;text-align:left;background:none;border:0;border-radius:6px;padding:7px 8px}
+#marks .mk:hover{background:var(--soft)}
+#marks .mk b{color:var(--accent);font-variant-numeric:tabular-nums;text-decoration:underline}
+#marks .mk span{overflow-wrap:anywhere}
+#links{list-style:none;margin:0 0 12px;padding:0}
+#links li{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+#links a{color:var(--accent);overflow-wrap:anywhere}
+#links .k{color:var(--muted);font-size:12px;margin-left:6px;white-space:nowrap}
+.addlink{display:grid;grid-template-columns:1fr 1.4fr auto;gap:6px;margin-bottom:8px}
+.keys{color:var(--muted);font-size:13px;margin-top:18px}
+kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font:12px var(--sans);background:var(--panel)}
+
+/* escolher pasta ou arquivo no OneDrive */
+#picker{position:fixed;inset:0;z-index:30;background:rgba(6,11,21,.6);display:grid;place-items:center;padding:16px}
+.pk{background:var(--bg);border:1px solid var(--line);border-radius:10px;width:min(620px,100%);max-height:min(86vh,760px);display:flex;flex-direction:column}
+.pk-head{padding:18px 18px 10px}
+.pk-head h2{font:600 22px/1.15 var(--serif);margin:0 0 6px}
+.pk-head p{margin:0}
+#pkPath{padding:0 18px 10px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+#pkPath span{color:var(--muted)}
+#pkList{overflow:auto;flex:1;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-height:160px}
+#pkList button{display:flex;gap:10px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 18px}
+#pkList button:hover{background:var(--soft)}
+#pkList .kind{color:var(--muted);font-size:12px;min-width:48px}
+#pkList .msg{padding:18px;color:var(--muted)}
+.pk-foot{padding:12px 18px;display:flex;justify-content:flex-end;gap:10px}
+
+@media (max-width:980px){ .extras{grid-template-columns:1fr} .addlink{grid-template-columns:1fr} }
+@media (max-width:820px){
+  #app{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}
+  aside{order:2;border-right:0;border-top:1px solid var(--line)}
+  #list{max-height:none}
+  .nav{margin-left:0}
+}
+@media (hover:none){ .keys{display:none} }
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+  <div class="box">
+    <h1>Aulas CACD</h1>
+    <p>Entre com a conta Microsoft onde estão as aulas. O site só lê as suas pastas do OneDrive e guarda o seu progresso e as suas anotações lá.</p>
+    <p class="note" id="loginMsg" hidden></p>
+    <button class="btn main" id="loginBtn">Entrar com a conta Microsoft</button>
+  </div>
+</section>
+
+<section id="home" hidden>
+  <h1>Aulas CACD</h1>
+  <p id="homeSum"></p>
+  <button id="resume" hidden><small>Continuar de onde parei</small><b id="resumeT"></b></button>
+  <div id="tiles"></div>
+  <div class="home-actions">
+    <span class="mut" id="sync"></span>
+    <span class="gap"></span>
+    <button class="link" id="reloadSubj">Atualizar matérias</button>
+    <button class="link" id="changeCourse">Trocar pasta do curso</button>
+    <button class="link" id="logout">Sair</button>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <aside>
+    <div class="side-head">
+      <button class="link" id="backHome">Todas as matérias</button>
+      <h2 id="subjName"></h2>
+      <div class="mut" id="sum"></div>
+      <div class="overall"><i id="overall"></i></div>
+      <input id="filter" type="search" placeholder="Buscar aula" aria-label="Buscar aula">
+    </div>
+    <div id="list"></div>
+    <div class="side-foot">
+      <button class="link" id="rescan">Atualizar lista de aulas</button>
+      <span class="mut" id="sync2"></span>
+    </div>
+  </aside>
+
+  <main>
+    <div class="now"><small id="nowGroup"></small><h1 id="nowTitle"></h1></div>
+    <div id="stage">
+      <div class="screen" id="screen">
+        <video id="v" playsinline webkit-playsinline preload="metadata"></video>
+        <div class="cover" id="cover"></div>
+        <div id="busy" hidden></div>
+      </div>
+      <div class="ctl">
+        <div class="seekrow">
+          <span id="tcur">0:00</span>
+          <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição na aula">
+          <span id="tdur">0:00</span>
+        </div>
+        <div class="btns">
+          <button id="play">Assistir</button>
+          <button id="back">−10 s</button>
+          <button id="fwd">+10 s</button>
+          <select id="rate" aria-label="Velocidade">
+            <option value="0.75">0,75×</option><option value="1" selected>1×</option>
+            <option value="1.25">1,25×</option><option value="1.5">1,5×</option>
+            <option value="1.75">1,75×</option><option value="2">2×</option>
+          </select>
+          <span class="sp"></span>
+          <span class="vol">Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="1" aria-label="Volume"></span>
+          <button id="full">Tela cheia</button>
+        </div>
+      </div>
+    </div>
+    <audio id="a" preload="metadata"></audio>
+    <p id="warn" hidden></p>
+    <div class="under" id="under" hidden>
+      <div><label for="audSel">Áudio desta aula </label><select id="audSel"></select></div>
+      <div class="off" id="offBox">
+        <label>Sincronia</label>
+        <button id="offMinus" aria-label="Atrasar áudio">−</button>
+        <output id="offVal">0,0 s</output>
+        <button id="offPlus" aria-label="Adiantar áudio">+</button>
+      </div>
+      <div class="nav"><button id="prev">Aula anterior</button><button id="next">Próxima aula</button></div>
+    </div>
+    <section class="extras" id="extras" hidden>
+      <div>
+        <h3>Anotações</h3>
+        <textarea id="notes" placeholder="Suas anotações sobre esta aula" aria-label="Anotações desta aula"></textarea>
+        <div class="rowx"><button class="btn sm" id="stamp">Inserir minuto atual</button><span class="mut" id="noteSaved"></span></div>
+        <div id="marks" aria-label="Minutos marcados"></div>
+      </div>
+      <div>
+        <h3>Links e materiais</h3>
+        <ul id="links"></ul>
+        <div class="addlink">
+          <input id="lkTitle" placeholder="Título (opcional)" aria-label="Título do link">
+          <input id="lkUrl" placeholder="Endereço do link" aria-label="Endereço do link">
+          <button class="btn sm" id="lkAdd">Adicionar link</button>
+        </div>
+        <button class="btn sm" id="lkFile">Anexar PDF ou arquivo do OneDrive</button>
+        <p class="mut" id="lkMsg" style="margin:8px 0 0"></p>
+      </div>
+    </section>
+    <p class="keys"><kbd>Espaço</kbd> pausa, <kbd>←</kbd> <kbd>→</kbd> 10 s, <kbd>↑</kbd> <kbd>↓</kbd> volume, <kbd>F</kbd> tela cheia</p>
+    <p style="margin-top:14px"><button class="link mut" id="diagBtn">Diagnóstico da reprodução</button></p>
+    <div id="diag" hidden>
+      <pre id="diagTxt"></pre>
+      <button class="btn sm" id="diagCopy">Copiar diagnóstico</button> <span class="mut" id="diagMsg"></span>
+    </div>
+  </main>
+</div>
+
+<div id="picker" hidden>
+  <div class="pk" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+    <div class="pk-head"><h2 id="pkTitle"></h2><p class="mut" id="pkHelp"></p></div>
+    <div id="pkPath"></div>
+    <div id="pkList"></div>
+    <div class="pk-foot"><button class="btn" id="pkCancel">Cancelar</button><button class="btn main" id="pkUse">Usar esta pasta</button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+/* ---------- configuração ---------- */
+const CLIENT='22d13906-23b6-4ba5-84ab-c139eb860eec';
+const REDIRECT='https://renanducat.github.io/aulas-cacd/';
+const AUTH='https://login.microsoftonline.com/consumers/oauth2/v2.0';
+const SCOPE='Files.Read Files.ReadWrite.AppFolder offline_access';
+const G='https://graph.microsoft.com/v1.0';
+const STATE_PATH='/me/drive/special/approot:/aulas-cacd.json';
+const K_TOK='aulas-cacd-tok', K_PK='aulas-cacd-pk', K_ST='aulas-cacd-state', K_LC='aulas-cacd-local';
+
+const VID=['mp4','m4v','webm','mov','mkv','avi','ogv'];
+const AUD=['mp3','m4a','aac','wav','ogg','oga','opus','flac','wma','mka'];
+const AMBIG=['mp4','m4v','mov','webm','mkv'];
+const $=id=>document.getElementById(id);
+const v=$('v'), a=$('a');
+const cmp=(x,y)=>x.localeCompare(y,'pt-BR',{numeric:true,sensitivity:'base'});
+function jget(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function jset(k,val){ try{ localStorage.setItem(k,JSON.stringify(val)); }catch(e){} }
+function norm0(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); }
+function norm(s){ return norm0(s).replace(/\b\d{3,4}p\b|\b\d+ ?fps\b|\b(audio|video|aud|vid|som|with|hd|fhd|uhd)\b/g,' ').replace(/\s+/g,' ').trim(); }
+function pretty(b){
+  return b.replace(/_/g,' ').replace(/[\(\[]?\s*\b\d{3,4}p\b(\s*with\s*\d+\s*fps)?\s*[\)\]]?/ig,' ')
+    .replace(/[\s\-]*\b(audio|video)\b\s*$/i,'').replace(/\s+/g,' ').replace(/[\s\-]+$/,'').trim();
+}
+function fmt(s){ if(!isFinite(s)||s<0) s=0; s=Math.floor(s); const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+  return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); }
+function show(id){ for(const x of ['login','home','app']) $(x).hidden=x!==id; }
+
+/* ---------- entrada com a conta Microsoft (OAuth com PKCE) ---------- */
+let tok=jget(K_TOK);
+function authErr(msg){ return Object.assign(new Error(msg||'login'),{auth:true}); }
+function setTok(r){ tok={a:r.access_token,x:Date.now()+((r.expires_in||3600)-90)*1000,r:r.refresh_token||(tok&&tok.r)}; jset(K_TOK,tok); }
+async function tokenReq(params){
+  const r=await fetch(AUTH+'/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams(Object.assign({client_id:CLIENT,scope:SCOPE},params))});
+  let j={}; try{ j=await r.json(); }catch(e){}
+  if(!r.ok) throw authErr(j.error_description||j.error||('erro '+r.status));
+  setTok(j);
+}
+let refreshing=null;
+async function getToken(force){
+  if(!tok) throw authErr();
+  if(!force&&tok.a&&Date.now()<tok.x) return tok.a;
+  if(!tok.r) throw authErr();
+  if(!refreshing) refreshing=tokenReq({grant_type:'refresh_token',refresh_token:tok.r}).finally(()=>{ refreshing=null; });
+  await refreshing; return tok.a;
+}
+function b64u(buf){ let s=''; for(const b of new Uint8Array(buf)) s+=String.fromCharCode(b);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function rnd(n){ const x=new Uint8Array(n); crypto.getRandomValues(x); return b64u(x); }
+async function login(){
+  const ver=rnd(48), state=rnd(12); jset(K_PK,{ver,state});
+  const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+  location.assign(AUTH+'/authorize?'+new URLSearchParams({client_id:CLIENT,response_type:'code',redirect_uri:REDIRECT,
+    response_mode:'query',scope:SCOPE,state,code_challenge:ch,code_challenge_method:'S256'}));
+}
+async function finishLogin(){
+  const q=new URLSearchParams(location.search);
+  if(!q.has('code')&&!q.has('error')) return;
+  history.replaceState(null,'',location.pathname);
+  if(q.has('error')) throw authErr(q.get('error_description')||q.get('error'));
+  const pk=jget(K_PK); localStorage.removeItem(K_PK);
+  if(!pk||pk.state!==q.get('state')) throw authErr('A entrada não foi concluída. Tente de novo.');
+  await tokenReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:REDIRECT,code_verifier:pk.ver});
+}
+function showLogin(msg){
+  leavePlayer(); show('login');
+  const m=$('loginMsg'); m.hidden=!msg; m.textContent=msg||'';
+}
+function authLost(){ tok=null; localStorage.removeItem(K_TOK); showLogin('Sua sessão expirou. Entre de novo para continuar.'); }
+$('loginBtn').onclick=()=>login().catch(e=>showLogin('Não consegui iniciar a entrada: '+e.message));
+$('logout').onclick=()=>{ tok=null; localStorage.removeItem(K_TOK); showLogin(); };
+
+async function api(path,opt,retry){
+  opt=opt||{};
+  const t=await getToken();
+  const r=await fetch(path.startsWith('http')?path:G+path,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+t},opt.headers||{})}));
+  if(r.status===401&&retry!==false){ await getToken(true); return api(path,opt,false); }
+  if(r.status===404) return null;
+  if(!r.ok) throw new Error('OneDrive respondeu com erro '+r.status);
+  if(r.status===204) return {};
+  return r.json();
+}
+function fail(e){ if(e&&e.auth) authLost(); else setSync('Sem conexão com o OneDrive.'); }
+
+/* ---------- o que fica salvo ---------- */
+// st: vai para o OneDrive e vale em todos os aparelhos. lc: só deste aparelho (listas em cache, volume).
+let st=jget(K_ST)||{items:{},lastIn:{}};
+let lc=Object.assign({subjects:[],lists:{},stats:{},kind:{},rate:1,vol:1},jget(K_LC)||{});
+let dirty=false, pushing=false, lastPull=0, pushT=0, subjChecked=false;
+const I=id=>st.items[id]||{};
+function upd(id,ch){ st.items[id]=Object.assign({},st.items[id],ch,{u:Date.now()}); jset(K_ST,st); dirty=true; }
+function saveLc(){ jset(K_LC,lc); }
+function setSync(t){ $('sync').textContent=t; $('sync2').textContent=t; }
+function merge(r,l){
+  const o={items:{},lastIn:Object.assign({},r.lastIn,l.lastIn)};
+  const ri=r.items||{}, li=l.items||{};
+  for(const id of new Set(Object.keys(ri).concat(Object.keys(li)))){
+    const x=ri[id], y=li[id]; o.items[id]=!x?y:!y?x:((x.u||0)>(y.u||0)?x:y); }
+  for(const k of ['course','last']){ const x=r[k], y=l[k]; const p=!x?y:!y?x:((x.u||0)>(y.u||0)?x:y); if(p) o[k]=p; }
+  return o;
+}
+async function pull(){
+  const it=await api(STATE_PATH); lastPull=Date.now();
+  const u=it&&it['@microsoft.graph.downloadUrl']; if(!u) return;
+  let remote;
+  try{ const r=await fetch(u); if(!r.ok) throw new Error('leitura '+r.status); remote=await r.json(); }
+  catch(e){ const r=await fetch(G+STATE_PATH+':/content',{headers:{Authorization:'Bearer '+await getToken()}});
+    if(!r.ok) throw new Error('leitura '+r.status); remote=await r.json(); }
+  st=merge(remote,st); jset(K_ST,st);
+}
+async function push(){
+  if(!tok||pushing||!dirty) return;
+  pushing=true; dirty=false; setSync('Salvando…');
+  try{
+    if(Date.now()-lastPull>120000) await pull();
+    await api(STATE_PATH+':/content',{method:'PUT',headers:{'Content-Type':'text/plain'},body:JSON.stringify(st)});
+    setSync('Progresso e anotações salvos no OneDrive');
+  }catch(e){ dirty=true; if(e.auth) authLost(); else setSync('Sem conexão. As alterações ficam neste aparelho e sobem depois.'); }
+  pushing=false;
+}
+function pushSoon(){ clearTimeout(pushT); pushT=setTimeout(push,3000); }
+setInterval(()=>{ if(dirty) push(); },30000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){ persist(); push(); }
+  else if(tok&&Date.now()-lastPull>60000) pull().then(()=>{ if(lessons.length) build(); else if(!$('home').hidden) home(); }).catch(()=>{});
+});
+
+/* ---------- OneDrive: pastas e arquivos ---------- */
+async function children(id){
+  let url='/me/drive/items/'+id+'/children?$top=200&$select=id,name,size,folder,file,video,audio,webUrl';
+  const out=[];
+  while(url){ const j=await api(url); if(!j) break; out.push(...(j.value||[])); url=j['@odata.nextLink']; }
+  return out;
+}
+const sizes={};
+async function mediaUrl(id){
+  const it=await api('/me/drive/items/'+id);
+  if(it&&it.size) sizes[id]=it.size;
+  const u=it&&it['@microsoft.graph.downloadUrl'];
+  if(!u) throw new Error('arquivo não encontrado');
+  return u;
+}
+async function scanRemote(sj){
+  const out=[];
+  async function walk(id,parts){
+    const ch=await children(id), subs=[];
+    for(const c of ch){
+      if(c.folder) subs.push(walk(c.id,parts.concat(c.name)));
+      else if(c.file) out.push({id:c.id,name:c.name,d:parts,vw:c.video?(c.video.width||0):-1,au:c.audio?1:0});
+    }
+    await Promise.all(subs);
+  }
+  await walk(sj.id,[]);
+  return out;
+}
+function guess(name){
+  const dot=name.lastIndexOf('.'); if(dot<1) return null;
+  const ext=name.slice(dot+1).toLowerCase(), n=norm0(name.slice(0,dot));
+  if(AUD.includes(ext)) return 'a'; if(!VID.includes(ext)) return null; if(!AMBIG.includes(ext)) return 'v';
+  if(/\b(audio|aud|som)\b/.test(n)) return 'a'; if(/\d{3,4}p\b|fps\b|\bvideo\b/.test(n)) return 'v'; return '?';
+}
+
+/* escolher pasta ou arquivo */
+let pk=null;
+function pick(o){
+  return new Promise(res=>{
+    pk={mode:o.mode,stack:o.start||[{id:'root',name:'OneDrive'}],res};
+    $('pkTitle').textContent=o.title; $('pkHelp').textContent=o.help||'';
+    $('pkUse').hidden=o.mode!=='folder'; $('picker').hidden=false; pkRender();
+  });
+}
+function pkClose(val){ $('picker').hidden=true; const r=pk&&pk.res; pk=null; if(r) r(val); }
+async function pkRender(){
+  const me=pk, cur=me.stack[me.stack.length-1];
+  const path=$('pkPath'); path.textContent='';
+  me.stack.forEach((s,i)=>{
+    if(i){ const sep=document.createElement('span'); sep.textContent='/'; path.append(sep); }
+    const b=document.createElement('button'); b.className='link'; b.textContent=s.name;
+    b.onclick=()=>{ me.stack=me.stack.slice(0,i+1); pkRender(); }; path.append(b);
+  });
+  $('pkUse').textContent='Usar a pasta “'+cur.name+'”';
+  const list=$('pkList'); list.innerHTML='<div class="msg">Carregando…</div>';
+  let ch;
+  try{ ch=await children(cur.id); }catch(e){ if(e.auth){ pkClose(null); authLost(); return; } list.innerHTML='<div class="msg">Não consegui ler esta pasta. Verifique a conexão e tente de novo.</div>'; return; }
+  if(pk!==me||me.stack[me.stack.length-1]!==cur) return;
+  ch.sort((x,y)=>(!!y.folder-!!x.folder)||cmp(x.name,y.name));
+  list.textContent='';
+  for(const c of ch){
+    if(!c.folder&&me.mode==='folder') continue;
+    const b=document.createElement('button');
+    const k=document.createElement('span'); k.className='kind'; k.textContent=c.folder?'Pasta':'Arquivo';
+    const n=document.createElement('span'); n.textContent=c.name; b.append(k,n);
+    b.onclick=()=>{ if(c.folder){ me.stack.push({id:c.id,name:c.name}); pkRender(); } else pkClose(c); };
+    list.append(b);
+  }
+  if(!list.children.length) list.innerHTML='<div class="msg">'+(me.mode==='folder'?'Não há outras pastas aqui dentro.':'Esta pasta está vazia.')+'</div>';
+}
+$('pkCancel').onclick=()=>pkClose(null);
+$('pkUse').onclick=()=>pkClose(pk.stack[pk.stack.length-1]);
+
+/* ---------- início: matérias ---------- */
+async function chooseCourse(){
+  const f=await pick({mode:'folder',title:'Escolha a pasta do curso',
+    help:'Abra a pasta que contém as pastas das matérias e use o botão no fim da lista.'});
+  if(!f) return false;
+  st.course={id:f.id,name:f.name,u:Date.now()}; jset(K_ST,st); dirty=true; pushSoon();
+  lc.subjects=[]; lc.lists={}; lc.stats={}; subjChecked=false; saveLc();
+  return true;
+}
+async function refreshSubjects(){
+  if(!st.course) return;
+  try{
+    const ch=await children(st.course.id);
+    lc.subjects=ch.filter(c=>c.folder).map(c=>({id:c.id,name:c.name})).sort((x,y)=>cmp(x.name,y.name));
+    subjChecked=true; saveLc(); if(!$('home').hidden) home(true);
+  }catch(e){ fail(e); }
+}
+function home(keep){
+  if(!keep){ leavePlayer(); S=null; lessons=[]; }
+  show('home'); document.title='Aulas CACD';
+  const box=$('tiles'); box.textContent='';
+  let tn=0, td=0;
+  for(const sj of lc.subjects){
+    const s=lc.stats[sj.id]; if(s){ tn+=s.n; td+=s.done; }
+    const b=document.createElement('button'); b.className='tile';
+    b.innerHTML='<span class="n"></span><span><span class="c"></span><span class="sb" style="margin-top:8px"><i></i></span></span>';
+    b.querySelector('.n').textContent=sj.name;
+    b.querySelector('.c').textContent=s&&s.n?s.done+' de '+s.n+' aulas concluídas':'Abrir para carregar as aulas';
+    b.querySelector('.sb i').style.width=(s&&s.n?s.done/s.n*100:0)+'%';
+    b.onclick=()=>openSubject(sj);
+    box.append(b);
+  }
+  $('homeSum').textContent=!st.course?'Nenhuma pasta de curso escolhida ainda.'
+    :lc.subjects.length?lc.subjects.length+(lc.subjects.length===1?' matéria':' matérias')+' em “'+st.course.name+'”'+(tn?', '+td+' de '+tn+' aulas concluídas':'')
+    :subjChecked?'Não encontrei pastas de matérias dentro de “'+st.course.name+'”. Use “Trocar pasta do curso”.'
+    :'Procurando as matérias em “'+st.course.name+'”…';
+  const L=st.last; $('resume').hidden=!L;
+  if(L){ $('resumeT').textContent=L.title; $('resume').onclick=()=>openSubject({id:L.sid,name:L.sname},L.lid,true); }
+}
+$('reloadSubj').onclick=()=>{ $('homeSum').textContent='Atualizando…'; refreshSubjects(); };
+$('changeCourse').onclick=async()=>{ if(await chooseCourse()){ home(); refreshSubjects(); } };
+
+/* ---------- matéria ---------- */
+let S=null, videos=[], audios=[], audById={}, lessons=[], cur=null, curAud=null, items={}, loadTok=0;
+let errState=false, lastT=0, urlTime=0, lastRetry=0, saveT=0;
+
+async function openSubject(sj,lid,autoplay){
+  leavePlayer(); S=sj; lessons=[]; items={};
+  show('app'); $('filter').value='';
+  $('subjName').textContent=sj.name; document.title=sj.name+' · Aulas CACD';
+  $('nowTitle').textContent=''; $('nowGroup').textContent=''; $('under').hidden=true; $('warn').hidden=true; $('extras').hidden=true;
+  setCover('Escolha uma aula na lista');
+  await scan(false,lid,autoplay);
+}
+function setCover(t,err){ const c=$('cover'); c.hidden=false; c.className='cover'+(err?' err':''); c.textContent=t; errState=!!err; }
+function emptyState(msg,btn,fn){
+  const box=$('list'); box.textContent=''; const d=document.createElement('div'); d.className='empty';
+  const p=document.createElement('p'); p.textContent=msg; d.append(p);
+  if(btn){ const b=document.createElement('button'); b.className='btn main'; b.textContent=btn; b.onclick=fn; d.append(b); }
+  box.append(d); $('sum').textContent=''; $('overall').style.width='0%';
+}
+async function scan(fresh,lid,autoplay){
+  const sj=S; let entries=!fresh&&lc.lists[sj.id];
+  if(!entries){
+    emptyState('Lendo a pasta no OneDrive…');
+    try{ entries=await scanRemote(sj); }
+    catch(e){ if(e.auth) return authLost(); if(S===sj) emptyState('Não consegui ler a pasta desta matéria. Verifique a conexão.','Tentar de novo',()=>scan(true,lid,autoplay)); return; }
+    lc.lists[sj.id]=entries; saveLc();
+    if(S!==sj) return;
+  }
+  videos=[]; audios=[]; audById={};
+  const doubt=[];
+  for(const e of entries){
+    let k=guess(e.name); if(!k) continue;
+    if(k==='?') k = e.vw>0?'v' : (e.vw===0||(e.au&&e.vw<0))?'a' : (lc.kind[e.id]||'?');
+    const dot=e.name.lastIndexOf('.');
+    const o={id:e.id,name:e.name,key:e.d.concat(e.name).join('/'),ext:e.name.slice(dot+1).toLowerCase(),base:e.name.slice(0,dot),dirParts:e.d,dir:e.d.join(' / '),kind:k};
+    o.norm=norm(o.base); o.nums=(o.norm.match(/\d+/g)||[]).map(n=>String(parseInt(n,10))).join('-');
+    if(k==='?') doubt.push(o);
+    (k==='a'?audios:videos).push(o);
+  }
+  if(doubt.length&&doubt.length<=40){      // arquivos sem pista no nome: olha dentro para saber se têm imagem
+    emptyState('Conferindo '+doubt.length+' arquivos…');
+    for(const o of doubt){ let r='?'; try{ r=await probe(await mediaUrl(o.id)); }catch(e){}
+      if(r!=='?'){ o.kind=r; lc.kind[o.id]=r; } }
+    saveLc(); if(S!==sj) return;
+    videos=videos.filter(o=>o.kind!=='a'); audios=audios.concat(doubt.filter(o=>o.kind==='a'));
+  }
+  for(const ad of audios) audById[ad.id]=ad;
+  pair(); stats(); build();
+  if(!lessons.length) return emptyState('Nenhum vídeo ou áudio nesta pasta.','Atualizar lista de aulas',()=>scan(true));
+  const pickL=lessons.find(l=>l.id===lid) || lessons.find(l=>l.id===st.lastIn[sj.id]) || lessons.find(l=>!I(l.id).done) || lessons[0];
+  load(pickL,!!autoplay&&pickL.id===lid);
+}
+function probe(url){
+  return new Promise(res=>{
+    const el=document.createElement('video'); el.preload='metadata'; el.muted=true; let done=false;
+    const fin=r=>{ if(done) return; done=true; el.removeAttribute('src'); try{el.load();}catch(e){} res(r); };
+    el.onloadedmetadata=()=>fin(el.videoWidth>0?'v':'a'); el.onerror=()=>fin('?'); setTimeout(()=>fin('?'),8000); el.src=url;
+  });
+}
+function pair(){
+  videos.sort((x,y)=>cmp(x.key,y.key)); audios.sort((x,y)=>cmp(x.key,y.key));
+  const used=new Set(), auto=new Map();
+  const take=(vd,ad)=>{ auto.set(vd,ad); used.add(ad); };
+  for(const vd of videos){
+    const c=audios.filter(x=>!used.has(x)&&x.norm===vd.norm);
+    const same=c.find(x=>x.dir===vd.dir);
+    if(same) take(vd,same); else if(c.length&&vd.norm) take(vd,c[0]);
+  }
+  for(const vd of videos){ if(auto.has(vd)||!vd.nums) continue;
+    let c=audios.filter(x=>!used.has(x)&&x.nums===vd.nums&&x.dir===vd.dir);
+    if(c.length!==1) c=audios.filter(x=>!used.has(x)&&x.nums===vd.nums);
+    if(c.length===1) take(vd,c[0]);
+  }
+  for(const vd of videos){ if(auto.has(vd)||!vd.norm) continue;
+    const c=audios.filter(x=>!used.has(x)&&x.norm&&(x.norm.startsWith(vd.norm)||vd.norm.startsWith(x.norm)));
+    if(c.length===1) take(vd,c[0]);
+  }
+  for(const d of new Set(videos.map(x=>x.dir))){
+    const vs=videos.filter(x=>x.dir===d&&!auto.has(x)), as=audios.filter(x=>x.dir===d&&!used.has(x));
+    if(vs.length===1&&as.length===1) take(vs[0],as[0]);
+  }
+  const titleOf=o=>{
+    if(!o.norm&&o.dirParts.length) return {title:o.dirParts[o.dirParts.length-1],group:o.dirParts.slice(0,-1).join(' / ')};
+    return {title:pretty(o.base)||o.base,group:o.dir};
+  };
+  lessons=videos.map(vd=>Object.assign({id:vd.id,video:vd,auto:auto.get(vd)||null},titleOf(vd)));
+  const usedAll=new Set(used);
+  for(const l of lessons){ const ov=I(l.id).aud; if(ov&&audById[ov]) usedAll.add(audById[ov]); }
+  for(const ad of audios) if(!usedAll.has(ad)) lessons.push(Object.assign({id:ad.id,video:null,auto:ad},titleOf(ad)));
+  lessons.sort((x,y)=>cmp(x.group,y.group)||cmp(x.title,y.title));
+}
+function audioFor(l){
+  if(!l.video) return l.auto;
+  const ov=I(l.id).aud;
+  if(ov==='none') return null;
+  if(ov&&audById[ov]) return audById[ov];
+  return l.auto;
+}
+function stats(){ if(!S||!lessons.length) return; lc.stats[S.id]={n:lessons.length,done:lessons.filter(x=>I(x.id).done).length}; saveLc(); }
+function build(){
+  const box=$('list'); box.textContent=''; items={};
+  const q=norm0($('filter').value); let g='';
+  for(const l of lessons){
+    if(q&&!norm0(l.title+' '+l.group).includes(q)) continue;
+    if(l.group!==g){ g=l.group; if(g){ const h=document.createElement('div'); h.className='group'; h.textContent=g; box.append(h); } }
+    const b=document.createElement('button'); b.className='item';
+    b.innerHTML='<span class="mark"></span><span><span class="t"></span><span class="m"></span><span class="bar"><i></i></span></span>';
+    b.querySelector('.t').textContent=l.title;
+    b.onclick=()=>load(l,true);
+    items[l.id]=b; box.append(b); paint(l);
+  }
+  sumLine();
+}
+function sumLine(){ const s=lc.stats[S.id]||{n:0,done:0};
+  $('sum').textContent=s.done+' de '+s.n+' aulas concluídas'; $('overall').style.width=(s.n?s.done/s.n*100:0)+'%'; }
+function paint(l){
+  const b=items[l.id]; if(!b) return;
+  const p=I(l.id);
+  b.classList.toggle('done',!!p.done); b.classList.toggle('on',!!cur&&cur.id===l.id);
+  let m = !l.video ? 'Só áudio' : audioFor(l) ? '' : 'Sem áudio separado';
+  if(p.d){ const t=p.done?fmt(p.d):fmt(p.t)+' de '+fmt(p.d); m=m?m+', '+t:t; }
+  const nl=(p.links||[]).length, ex=[];
+  if(p.notes) ex.push('anotações'); if(nl) ex.push(nl+(nl===1?' link':' links'));
+  if(ex.length) m=(m?m+', ':'')+ex.join(', ');
+  b.querySelector('.m').textContent=m; b.querySelector('.m').hidden=!m;
+  b.querySelector('.bar i').style.width=(p.done?100:p.d?Math.min(100,p.t/p.d*100):0)+'%';
+  b.querySelector('.bar').hidden=!p.d||p.done;
+}
+$('filter').addEventListener('input',()=>{ if(lessons.length) build(); });
+$('backHome').onclick=()=>{ home(); refreshSubjects(); };
+$('rescan').onclick=()=>{ if(!S) return; leavePlayer(); scan(true); };
+
+/* ---------- player ---------- */
+const hasSep=()=>!!(cur&&cur.video&&curAud);
+const M=()=>(cur&&cur.video)?v:a;
+const off=()=>cur?(I(cur.id).off||0):0;
+const tgt=()=>Math.max(0,v.currentTime+off());
+// Sincronia de vídeo e áudio separados.
+// O áudio toca sem ser mexido (cada salto no áudio é um estalo e um novo carregamento).
+// Quem se ajusta é o vídeo, que está mudo: acelera ou freia de leve para alcançar o áudio,
+// e espera parado quando o áudio ainda está carregando.
+let wantPlay=false, holding=false, lastSeek=0, tm=null;
+let stat={seeks:0,holds:0,vwait:0};
+function syncA(){ if(!hasSep()) return; try{ a.currentTime=tgt(); }catch(e){} lastSeek=Date.now(); stat.seeks++; }
+function playA(){ if(!hasSep()) return; if(a.duration&&tgt()>=a.duration-0.2) return; a.play().catch(()=>{}); }
+function setBusy(t){ const b=$('busy'); if(b.textContent!==(t||'')) b.textContent=t||''; b.hidden=!t; }
+function tick(){
+  if(!cur) return;
+  if(!hasSep()){ const m=M(); setBusy(wantPlay&&!m.paused&&m.readyState<3&&!m.ended?'Carregando…':''); return; }
+  if(!wantPlay||v.ended){ setBusy(''); return; }
+  const now=Date.now(), target=tgt();
+  if(a.duration&&target>=a.duration-0.2){              // o áudio acabou antes do vídeo
+    if(holding){ holding=false; v.play().catch(()=>{}); }
+    v.playbackRate=lc.rate; setBusy(''); return;
+  }
+  if(!holding&&!v.paused&&v.readyState<3){             // o vídeo está carregando: o áudio espera calado
+    a.muted=true; if(!a.paused&&a.readyState>=3&&!a.seeking) a.pause();
+    setBusy('Carregando o vídeo…'); return;
+  }
+  a.muted=false;
+  if(a.seeking||a.readyState<3){                       // o áudio está carregando: o vídeo espera parado
+    if(!v.paused){ holding=true; stat.holds++; v.pause(); }
+    if(a.paused) a.play().catch(()=>{});
+    setBusy('Carregando o áudio…'); return;
+  }
+  const d=a.currentTime-target;                        // positivo: áudio adiantado
+  if(holding){
+    if(Math.abs(d)>0.6&&now-lastSeek>1500){ syncA(); return; }
+    holding=false; v.playbackRate=lc.rate;
+    if(a.paused) a.play().catch(()=>{});
+    v.play().catch(()=>{}); setBusy(''); return;
+  }
+  if(a.paused) a.play().catch(()=>{});
+  setBusy('');
+  if(Math.abs(d)>1.5){ if(now-lastSeek>1500){ holding=true; stat.holds++; v.pause(); syncA(); setBusy('Carregando o áudio…'); } }
+  else if(Math.abs(d)>0.06) v.playbackRate=lc.rate*(1+Math.max(-0.12,Math.min(0.12,d*0.5)));
+  else v.playbackRate=lc.rate;
+}
+setInterval(tick,200);
+function go(){
+  wantPlay=true; holding=false;
+  const m=M(), p=m.play();
+  if(p&&p.catch) p.catch(e=>{ if(e&&e.name==='NotAllowedError'){ wantPlay=false; ui(); } });
+  if(hasSep()){ if(Math.abs(a.currentTime-tgt())>0.3) syncA(); playA(); }
+}
+function clearMedia(){ wantPlay=false; holding=false; a.muted=false; setBusy(''); v.pause(); a.pause(); v.removeAttribute('src'); a.removeAttribute('src'); try{ v.load(); a.load(); }catch(e){} }
+function leavePlayer(){ if(cur){ persist(); pushSoon(); } loadTok++; cur=null; curAud=null; clearMedia(); stats(); }
+
+async function load(l,autoplay,keepTime){
+  if(cur) persist();
+  const tok2=++loadTok, prev=cur;
+  cur=null; clearMedia();
+  cur=l; curAud=audioFor(l); lastT=keepTime||0;
+  $('warn').hidden=true; $('nowTitle').textContent=l.title; $('nowGroup').textContent=l.group||S.name;
+  document.title=l.title+' · Aulas CACD';
+  st.last={sid:S.id,sname:S.name,lid:l.id,title:l.title,u:Date.now()}; st.lastIn[S.id]=l.id; jset(K_ST,st); dirty=true;
+  if(prev) paint(prev); paint(l);
+  fillAud(); showOff(); $('under').hidden=false; showExtras();
+  const i=lessons.indexOf(l); $('prev').disabled=i<=0; $('next').disabled=i>=lessons.length-1;
+  setCover('Abrindo…');
+  let vu=null, au=null;
+  try{ [vu,au]=await Promise.all([l.video?mediaUrl(l.video.id):null, curAud?mediaUrl(curAud.id):null]); }
+  catch(e){ if(e.auth) return authLost();
+    if(tok2===loadTok) setCover('Não consegui abrir esta aula no OneDrive. Verifique a conexão e toque aqui para tentar de novo. Se o arquivo foi movido, use “Atualizar lista de aulas”.',true); return; }
+  if(tok2!==loadTok) return;
+  urlTime=Date.now(); tm={set:Date.now()}; stat={seeks:0,holds:0,vwait:0};
+  if(vu){ v.src=vu; $('cover').hidden=true; errState=false; } else setCover(l.title);
+  if(au) a.src=au;
+  applyVol(); v.playbackRate=a.playbackRate=lc.rate;
+  const p=I(l.id);
+  const start = keepTime!=null ? keepTime : (!p.done&&p.t>5 ? p.t : 0);
+  const m=M();
+  m.addEventListener('loadedmetadata',function once(){ m.removeEventListener('loadedmetadata',once);
+    if(tok2!==loadTok) return;
+    if(start) m.currentTime=Math.min(start,Math.max(0,(m.duration||start)-1));
+    if(hasSep()&&Math.abs(a.currentTime-tgt())>0.3) syncA();
+    ui();
+  });
+  if(autoplay) go();
+  ui();
+}
+function fillAud(){
+  const s=$('audSel'); s.textContent=''; s.disabled=!cur.video;
+  if(cur.video) s.add(new Option('Sem áudio separado (usar o som do vídeo)','none'));
+  for(const ad of audios) s.add(new Option(ad.key,ad.id));
+  s.value=curAud?curAud.id:'none';
+  $('offBox').hidden=!hasSep();
+}
+$('audSel').onchange=e=>{
+  if(!cur||!cur.video) return;
+  upd(cur.id,{aud:e.target.value}); pushSoon();
+  const t=v.currentTime, playing=wantPlay, id=cur.id;
+  pair(); stats(); build();
+  const l=lessons.find(x=>x.id===id); if(l) load(l,playing,t||0);
+};
+function showOff(){ $('offVal').textContent=(off()>0?'+':'')+off().toFixed(1).replace('.',',')+' s'; }
+function nudge(d){ if(!cur) return; upd(cur.id,{off:Math.round((off()+d)*10)/10}); pushSoon(); showOff(); syncA(); }
+$('offMinus').onclick=()=>nudge(-0.1); $('offPlus').onclick=()=>nudge(0.1);
+function applyVol(){
+  $('vol').value=lc.vol;
+  if(hasSep()){ v.muted=true; a.volume=lc.vol; } else { v.muted=false; v.volume=lc.vol; a.volume=lc.vol; }
+}
+v.addEventListener('seeking',()=>{ if(hasSep()&&Math.abs(a.currentTime-tgt())>0.3) syncA(); });
+v.addEventListener('waiting',()=>{ stat.vwait++; });
+// pausa ou início vindos de fora dos botões do site (controles do celular em tela cheia, fone de ouvido)
+v.addEventListener('pause',()=>{ if(cur&&cur.video&&!holding&&v.paused&&wantPlay&&!v.ended&&!v.seeking){ wantPlay=false; a.pause(); ui(); } });
+v.addEventListener('play',()=>{ if(cur&&cur.video&&!wantPlay){ wantPlay=true; ui(); } });
+a.addEventListener('pause',()=>{ if(cur&&!cur.video&&!a.ended){ wantPlay=false; ui(); } });
+a.addEventListener('play',()=>{ if(cur&&!cur.video){ wantPlay=true; ui(); } });
+[['v',v],['a',a]].forEach(([k,el])=>['loadedmetadata','canplay','playing'].forEach(ev=>el.addEventListener(ev,()=>{
+  if(tm&&tm[k+ev]==null) tm[k+ev]=Date.now()-tm.set; })));
+function mediaError(el){
+  if(!cur||!el.getAttribute('src')) return;
+  if(el===a&&!curAud) return;
+  // o endereço do arquivo no OneDrive vence depois de um tempo: pede um novo e continua do mesmo ponto
+  if(Date.now()-lastRetry>20000){ lastRetry=Date.now(); const playing=wantPlay; load(cur,playing,lastT); return; }
+  if(el===v) setCover('Não consegui carregar o vídeo desta aula. Verifique a conexão e toque aqui para tentar de novo.',true);
+  else { const w=$('warn'); w.hidden=false; w.textContent='Não consegui carregar o áudio desta aula. Verifique a conexão e toque no vídeo para tentar de novo.'; errState=true; }
+}
+v.addEventListener('error',()=>mediaError(v));
+a.addEventListener('error',()=>mediaError(a));
+['timeupdate','durationchange','loadedmetadata','play','pause','ended'].forEach(ev=>{
+  [v,a].forEach(el=>el.addEventListener(ev,e=>{ if(!cur||e.target!==M()) return;
+    if(ev==='timeupdate'){ if(M().currentTime>0) lastT=M().currentTime;
+      if(Date.now()-saveT>5000) persist(); }
+    if(ev==='pause'&&!holding){ persist(); pushSoon(); }
+    if(ev==='ended'){ wantPlay=false; a.pause(); setBusy(''); persist(true); pushSoon(); }
+    ui();
+  }));
+});
+function persist(ended){
+  if(!cur) return; const m=M(), d=m.duration; if(!isFinite(d)||!d) return;
+  const was=!!I(cur.id).done, t=m.currentTime;
+  upd(cur.id,{t,d,done:was||ended||t/d>0.95||undefined}); saveT=Date.now(); paint(cur);
+  if(I(cur.id).done&&!was){ stats(); sumLine(); }
+}
+function ui(){
+  const m=M(), d=m.duration||0, t=m.currentTime||0;
+  $('tcur').textContent=fmt(t); $('tdur').textContent=fmt(d);
+  const s=$('seek'); if(!s.dragging) s.value=d?t/d*1000:0;
+  s.style.setProperty('--p',(d?t/d*100:0)+'%');
+  $('play').textContent=wantPlay?'Pausar':(t>1?'Continuar':'Assistir');
+}
+function toggle(){
+  if(!cur) return;
+  if(errState){ load(cur,true,lastT); return; }
+  const m=M();
+  if(!m.getAttribute('src')) return;
+  if(!wantPlay){
+    if(Date.now()-urlTime>50*60000){ load(cur,true,m.currentTime||lastT); return; }
+    go();
+  } else { wantPlay=false; holding=false; v.pause(); a.pause(); setBusy(''); }
+  ui();
+}
+function skip(s){ if(!cur) return; const m=M(); m.currentTime=Math.max(0,Math.min((m.duration||0),m.currentTime+s)); }
+$('play').onclick=toggle; $('screen').onclick=toggle;
+$('back').onclick=()=>skip(-10); $('fwd').onclick=()=>skip(10);
+const seek=$('seek');
+seek.addEventListener('input',()=>{ if(!cur) return; seek.dragging=true; const m=M(); if(m.duration) m.currentTime=seek.value/1000*m.duration; });
+seek.addEventListener('change',()=>{ seek.dragging=false; });
+$('rate').value=String(lc.rate);
+$('rate').onchange=e=>{ lc.rate=parseFloat(e.target.value); v.playbackRate=a.playbackRate=lc.rate; saveLc(); };
+$('vol').oninput=e=>{ lc.vol=parseFloat(e.target.value); applyVol(); saveLc(); };
+function full(){
+  const st2=$('stage');
+  if(document.fullscreenElement) document.exitFullscreen();
+  else if(st2.requestFullscreen) st2.requestFullscreen().catch(()=>{});
+  else if(v.webkitEnterFullscreen&&cur&&cur.video) v.webkitEnterFullscreen();
+}
+$('full').onclick=full;
+function step(n){ const i=lessons.indexOf(cur)+n; if(lessons[i]) load(lessons[i],true); }
+$('prev').onclick=()=>step(-1); $('next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('picker').hidden){ pkClose(null); return; }
+  if(!cur||!$('picker').hidden||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  const k=e.key;
+  if(k===' '){ if(e.target.tagName==='BUTTON') return; e.preventDefault(); toggle(); }
+  else if(k==='ArrowLeft'){ e.preventDefault(); skip(-10); }
+  else if(k==='ArrowRight'){ e.preventDefault(); skip(10); }
+  else if(k==='ArrowUp'||k==='ArrowDown'){ e.preventDefault(); lc.vol=Math.max(0,Math.min(1,lc.vol+(k==='ArrowUp'?0.05:-0.05))); applyVol(); saveLc(); }
+  else if(k==='f'||k==='F'){ full(); }
+});
+window.addEventListener('pagehide',()=>{ persist(); });
+
+/* ---------- anotações e materiais de cada aula ---------- */
+let noteT=0;
+function showExtras(){
+  $('extras').hidden=false; $('notes').value=I(cur.id).notes||''; $('noteSaved').textContent=''; $('lkMsg').textContent='';
+  renderLinks(); renderMarks();
+}
+function renderMarks(){
+  const box=$('marks'); box.textContent='';
+  const re=/\[(?:(\d{1,2}):)?(\d{1,2}):(\d{2})\]/;
+  for(const line of $('notes').value.split('\n')){
+    const m=re.exec(line); if(!m) continue;
+    const sec=(+(m[1]||0))*3600+(+m[2])*60+(+m[3]);
+    const b=document.createElement('button'); b.className='mk'; b.title='Ir para este minuto da aula';
+    const t=document.createElement('b'); t.textContent=fmt(sec);
+    const x=document.createElement('span'); x.textContent=line.replace(m[0],'').trim()||'Sem texto';
+    b.append(t,x);
+    b.onclick=()=>{ if(!cur) return; const md=M(); md.currentTime=Math.min(sec,Math.max(0,(md.duration||sec)-1)); if(!wantPlay) go(); ui();
+      $('stage').scrollIntoView({block:'nearest',behavior:'smooth'}); };
+    box.append(b);
+  }
+}
+$('notes').addEventListener('input',()=>{
+  if(!cur) return; const l=cur, val=$('notes').value;
+  upd(l.id,{notes:val.trim()?val:undefined}); renderMarks();
+  $('noteSaved').textContent='';
+  clearTimeout(noteT); noteT=setTimeout(()=>{ paint(l); pushSoon(); if(cur===l) $('noteSaved').textContent='Anotações guardadas'; },700);
+});
+$('stamp').onclick=()=>{
+  if(!cur) return; const t=$('notes'), tag='['+fmt(M().currentTime||0)+'] ';
+  const i=t.selectionStart==null?t.value.length:t.selectionStart;
+  const pre=t.value.slice(0,i), nl=pre&&!pre.endsWith('\n')?'\n':'';
+  t.value=pre+nl+tag+t.value.slice(t.selectionEnd==null?i:t.selectionEnd);
+  t.focus(); t.selectionStart=t.selectionEnd=(pre+nl+tag).length;
+  t.dispatchEvent(new Event('input'));
+};
+function setLinks(list){ upd(cur.id,{links:list.length?list:undefined}); pushSoon(); paint(cur); renderLinks(); }
+function renderLinks(){
+  const ul=$('links'); ul.textContent=''; const list=I(cur.id).links||[];
+  if(!list.length){ const li=document.createElement('li'); li.className='mut'; li.textContent='Nenhum link ou material nesta aula ainda.'; ul.append(li); return; }
+  for(const k of list){
+    const li=document.createElement('li'), left=document.createElement('span');
+    const x=document.createElement('a'); x.href=k.url; x.target='_blank'; x.rel='noopener noreferrer'; x.textContent=k.title; left.append(x);
+    if(k.t==='od'){ const tag=document.createElement('span'); tag.className='k'; tag.textContent='OneDrive'; left.append(tag); }
+    const rm=document.createElement('button'); rm.className='link'; rm.style.fontSize='13px'; rm.textContent='Remover';
+    rm.onclick=()=>setLinks(list.filter(y=>y!==k));
+    li.append(left,rm); ul.append(li);
+  }
+}
+function addLink(){
+  if(!cur) return; let u=$('lkUrl').value.trim(); if(!u){ $('lkUrl').focus(); return; }
+  if(!/^https?:\/\//i.test(u)) u='https://'+u;
+  let host; try{ host=new URL(u).hostname; }catch(e){ $('lkMsg').textContent='Esse endereço não parece um link válido.'; return; }
+  const item={id:Date.now().toString(36),t:'url',title:$('lkTitle').value.trim()||host,url:u};
+  $('lkUrl').value=''; $('lkTitle').value=''; $('lkMsg').textContent='';
+  setLinks((I(cur.id).links||[]).concat(item));
+}
+$('lkAdd').onclick=addLink;
+$('lkUrl').addEventListener('keydown',e=>{ if(e.key==='Enter') addLink(); });
+$('lkFile').onclick=async()=>{
+  if(!cur) return; const l=cur;
+  const f=await pick({mode:'file',title:'Escolha o arquivo no OneDrive',help:'Navegue pelas pastas e toque no arquivo para anexar a esta aula.',
+    start:[{id:'root',name:'OneDrive'},{id:S.id,name:S.name}]});
+  if(!f||cur!==l) return;
+  if(!f.webUrl){ $('lkMsg').textContent='Não consegui obter o endereço deste arquivo.'; return; }
+  const custom=$('lkTitle').value.trim(); $('lkTitle').value='';
+  setLinks((I(l.id).links||[]).concat({id:f.id,t:'od',title:custom||f.name,url:f.webUrl}));
+};
+
+/* ---------- diagnóstico ---------- */
+const boxes={};
+function human(n){ return n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?(n/1024).toFixed(0)+' kB':n+' B'; }
+function ranges(r){ const o=[]; for(let i=0;i<r.length;i++) o.push(fmt(r.start(i))+'–'+fmt(r.end(i))); return o.join(', ')||'nada'; }
+async function boxScan(url,size){
+  const out=[]; let p=0;
+  for(let i=0;i<8;i++){
+    const r=await fetch(url,{headers:{Range:'bytes='+p+'-'+(p+15)}});
+    if(r.status!==206){ try{ r.body.cancel(); }catch(e){} return out.join(' ')+' [pedido parcial respondeu '+r.status+']'; }
+    const b=new DataView(await r.arrayBuffer()); if(b.byteLength<8) break;
+    let sz=b.getUint32(0); const type=String.fromCharCode(b.getUint8(4),b.getUint8(5),b.getUint8(6),b.getUint8(7));
+    if(sz===1&&b.byteLength>=16) sz=b.getUint32(8)*4294967296+b.getUint32(12);
+    out.push(type+'('+human(sz)+')');
+    if(sz<8) break; p+=sz; if(size&&p>=size) break;
+  }
+  return out.join(' ');
+}
+function mediaLine(label,el,f){
+  if(!f) return label+': não há';
+  return label+': '+f.name+' | '+(sizes[f.id]?human(sizes[f.id]):'tamanho ?')+' | duração '+fmt(el.duration)+
+    '\n  posição '+fmt(el.currentTime)+' | pronto '+el.readyState+'/4 | rede '+el.networkState+' | pausado '+el.paused+' | buscando '+el.seeking+
+    '\n  carregado: '+ranges(el.buffered)+
+    '\n  estrutura: '+(boxes[f.id]||'lendo…');
+}
+function diagText(){
+  if(!cur) return 'Abra uma aula para ver o diagnóstico.';
+  const c=navigator.connection, t=tm||{};
+  return ['Aula: '+cur.title+' ('+(S?S.name:'')+')',
+    'Navegador: '+navigator.userAgent,
+    'Conexão: '+(c?(c.effectiveType||'?')+', '+(c.downlink||'?')+' Mb/s':'não informada'),
+    'Velocidade: '+lc.rate+'× | tocando: '+wantPlay+' | vídeo esperando o áudio: '+holding,
+    mediaLine('Vídeo',v,cur.video), mediaLine('Áudio',a,curAud),
+    'Diferença áudio − vídeo: '+(hasSep()?(a.currentTime-tgt()).toFixed(2)+' s':'não se aplica')+' | velocidade atual do vídeo: '+v.playbackRate.toFixed(2),
+    'Saltos no áudio: '+stat.seeks+' | esperas pelo áudio: '+stat.holds+' | travadas do vídeo: '+stat.vwait,
+    'Tempo até carregar (ms): vídeo dados '+t.vloadedmetadata+', pronto '+t.vcanplay+', tocando '+t.vplaying+
+      ' | áudio dados '+t.aloadedmetadata+', pronto '+t.acanplay+', tocando '+t.aplaying
+  ].join('\n');
+}
+function diagScan(){
+  if(!cur) return;
+  for(const [f,el] of [[cur.video,v],[curAud,a]]){
+    if(!f||boxes[f.id]||!el.currentSrc) continue;
+    if(!/^(mp4|m4a|m4v|mov)$/.test(f.ext)){ boxes[f.id]='não é MP4'; continue; }
+    boxes[f.id]='lendo…';
+    boxScan(el.currentSrc,sizes[f.id]).then(r=>{ boxes[f.id]=r||'vazio'; },e=>{ boxes[f.id]='não consegui ler ('+e.message+')'; });
+  }
+}
+setInterval(()=>{ if(!$('diag').hidden&&!$('app').hidden){ diagScan(); $('diagTxt').textContent=diagText(); } },1000);
+$('diagBtn').onclick=()=>{ const d=$('diag'); d.hidden=!d.hidden; if(!d.hidden){ diagScan(); $('diagTxt').textContent=diagText(); } };
+$('diagCopy').onclick=async()=>{
+  const t=diagText(), m=$('diagMsg');
+  try{ await navigator.clipboard.writeText(t); m.textContent='Copiado. Cole na conversa.'; }
+  catch(e){ const r=document.createRange(); r.selectNodeContents($('diagTxt')); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); m.textContent='Texto selecionado. Copie e cole na conversa.'; }
+};
+
+/* ---------- partida ---------- */
+(async function(){
+  if(!location.href.startsWith(REDIRECT)){
+    showLogin('Este arquivo só funciona publicado em '+REDIRECT+' . Aberto de outro lugar, a entrada com a conta Microsoft é recusada.');
+    return;
+  }
+  try{ await finishLogin(); }catch(e){ showLogin('A entrada não funcionou: '+e.message); return; }
+  if(!tok){ showLogin(); return; }
+  if(st.course) home(true);
+  try{ await pull(); }catch(e){ if(e.auth) return authLost(); setSync('Sem conexão com o OneDrive. Mostrando o que está guardado neste aparelho.'); }
+  if(!st.course){ show('home'); home(true); if(!await chooseCourse()){ home(true); return; } }
+  home(true); refreshSubjects();
+})();
+})();
+</script>
+</body>
+</html>
